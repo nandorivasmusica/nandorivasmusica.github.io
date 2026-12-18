@@ -5,58 +5,225 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nando Rivas | Rap desde Zaragoza</title>
 <meta name="description" content="Nando Rivas, rap desde Zaragoza. Escucha el álbum Abriendo Cabezas.">
+<meta name="theme-color" content="#0d0d0d">
 <link rel="icon" href="avatar.jpg">
+<link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --negro:#0d0d0d; --panel:#191919; --naranja:#f5a000; --texto:#eee; --gris:#a5a5a5 }
+  @font-face { font-family:"Oswald"; src:url(fonts/oswald.woff2) format("woff2"); font-weight:200 700; font-display:swap }
+  @font-face { font-family:"Inter"; src:url(fonts/inter.woff2) format("woff2"); font-weight:100 900; font-display:swap }
+  :root {
+    --primary:#f5a000; --on-primary:#0d0d0d; --primary-container:#2a1800; --on-primary-container:#ffddb6;
+    --surface:#0d0d0d; --low:#141414; --panel:#191919; --high:#222222;
+    --texto:#f4f1ec; --gris:#b3aba0; --linea:#38342e; --linea-suave:#26231f;
+    --display:"Oswald","Impact","Arial Narrow",sans-serif; --cuerpo:"Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+  }
   * { box-sizing:border-box; margin:0; padding:0 }
-  body { background:var(--negro); color:var(--texto); font:16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif }
-  main { max-width:960px; margin:0 auto; padding:0 20px 60px }
-  header { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; align-items:center; padding:40px 0 }
-  header img { width:100%; height:auto; border-radius:6px }
-  h1, h2, h3 { font-family:Impact, "Arial Narrow", system-ui, sans-serif; font-weight:900; text-transform:uppercase; line-height:1.05 }
-  h1 { font-size:clamp(48px, 9vw, 92px) }
-  h1 span { display:block; color:var(--naranja) }
-  h2 { font-size:32px; color:var(--naranja); margin:48px 0 16px }
-  h3 { font-size:23px; letter-spacing:.5px }
-  .lema { font-size:19px; margin:16px 0 24px }
-  .boton { display:inline-block; background:var(--naranja); color:#000; font-weight:700; padding:12px 24px; border-radius:4px; text-decoration:none }
-  section p + p { margin-top:14px }
-  ol { list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; align-items:start }
-  li { background:var(--panel); border-left:4px solid var(--naranja); border-radius:4px; padding:18px }
-  .con { display:block; color:var(--gris); font-size:14px }
-  audio { width:100%; margin:12px 0 4px }
-  summary { cursor:pointer; color:var(--naranja) }
-  details p { white-space:pre-line; margin-top:10px; font-size:15px }
-  a { color:var(--naranja) }
-  .enlaces a { margin-right:20px }
-  footer { color:var(--gris); font-size:14px; border-top:1px solid #333; margin-top:56px; padding-top:20px }
-  @media (max-width:700px) { header { grid-template-columns:minmax(0,1fr); padding-top:20px } }
+  html { scroll-behavior:smooth }
+  body { background:var(--surface); color:var(--texto); font:400 16px/1.6 var(--cuerpo); -webkit-font-smoothing:antialiased }
+  ::selection { background:var(--primary); color:var(--on-primary) }
+  img { display:block; max-width:100%; height:auto }
+  a { color:inherit }
+  .contenedor { max-width:1024px; margin:0 auto; padding:48px 20px }
+  section { border-bottom:1px solid var(--linea) }
+  h1, h2, h3 { font-family:var(--display); font-weight:700; text-transform:uppercase }
+  h2 { font-size:clamp(32px, 6vw, 48px); line-height:1.1; letter-spacing:-.5px }
+  .etiqueta { font:600 12px/16px var(--cuerpo); letter-spacing:.5px; text-transform:uppercase; color:var(--primary) }
+  :focus-visible { outline:2px solid var(--primary); outline-offset:2px }
+
+  /* botones */
+  .boton { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:12px 24px;
+    background:var(--primary); color:var(--on-primary); border:1px solid var(--primary); border-radius:4px;
+    font:700 16px/20px var(--cuerpo); letter-spacing:.5px; text-transform:uppercase; text-decoration:none; cursor:pointer;
+    transition:background-color .12s ease-out }
+  .boton:hover { background:var(--on-primary-container) }
+  .boton svg { width:20px; height:20px; fill:currentColor; flex:none }
+  .boton.chico { font-size:14px; padding:10px 16px }
+
+  /* cabecera */
+  header { position:relative; min-height:min(884px, 100svh); display:flex; align-items:flex-end; overflow:hidden; border-bottom:1px solid var(--linea) }
+  .portada-fondo { position:absolute; inset:0; pointer-events:none }
+  .portada-fondo img { width:100%; height:100%; object-fit:cover; object-position:center; opacity:.45 }
+  .portada-fondo::before { content:""; position:absolute; inset:0; background:rgba(13,13,13,.65); z-index:1 }
+  .grano { position:absolute; inset:0; z-index:2; background-size:6px 6px, 8px 8px;
+    background-image:
+      repeating-radial-gradient(circle at 17% 32%, rgba(244,241,236,.045) 0, rgba(244,241,236,.045) 1px, transparent 1px, transparent 3px),
+      repeating-radial-gradient(circle at 83% 68%, rgba(13,13,13,.08) 0, rgba(13,13,13,.08) 1px, transparent 1px, transparent 4px) }
+  .cabecera-texto { position:relative; z-index:3; width:100%; max-width:1024px; margin:0 auto; padding:48px 20px }
+  .cabecera-texto > div { max-width:36rem; display:flex; flex-direction:column; align-items:flex-start; gap:24px }
+  h1 { font-size:clamp(56px, 14vw, 88px); line-height:.95; letter-spacing:-1px; text-wrap:balance }
+  .lema { font-size:18px; line-height:28px; max-width:65ch }
+
+  /* quien es */
+  .quien { display:grid; grid-template-columns:minmax(0,1fr); gap:32px; align-items:center }
+  .avatar { width:176px; height:176px; border-radius:50%; border:2px solid var(--primary); padding:4px; background:var(--panel) }
+  .avatar img { width:100%; height:100%; object-fit:cover; border-radius:50% }
+  .quien h2 { margin-bottom:16px }
+  .quien p { color:var(--gris); font-size:18px; line-height:28px; max-width:65ch; text-wrap:pretty }
+  .quien p + p { margin-top:14px }
+
+  /* album */
+  .album-cab { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:center; background:var(--panel);
+    border:1px solid var(--linea); border-radius:4px; padding:16px }
+  .album-cab > img { width:100%; max-width:320px; aspect-ratio:1; object-fit:cover; border-radius:4px; border:1px solid var(--linea) }
+  .album-cab h2 { margin:4px 0 8px }
+  .album-cab p { color:var(--gris); max-width:65ch }
+  .master { margin-top:16px; background:var(--low); border:1px solid var(--primary); border-radius:4px; padding:16px; display:flex; flex-direction:column; gap:8px }
+  .master-fila { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+  .tiempo { font:600 12px/16px var(--cuerpo); color:var(--gris); font-variant-numeric:tabular-nums; flex:none }
+  .master-titulo { font:600 18px/24px var(--cuerpo) }
+  .controles { display:flex; align-items:center; gap:8px; padding-top:4px }
+  .btn-icono { display:inline-flex; align-items:center; justify-content:center; flex:none; cursor:pointer; border:1px solid var(--linea);
+    background:var(--high); color:var(--texto); border-radius:4px; width:40px; height:40px; transition:border-color .12s, color .12s }
+  .btn-icono:hover { border-color:var(--primary); color:var(--primary) }
+  .btn-icono svg { width:20px; height:20px; fill:currentColor }
+  .btn-play { border-radius:50%; background:var(--primary); color:var(--on-primary); border-color:var(--primary); transition:transform .12s ease-out }
+  .btn-play:hover { transform:scale(1.05); color:var(--on-primary) }
+  .btn-play.grande { width:56px; height:56px }
+  .btn-play.mediano { width:48px; height:48px }
+  .btn-play svg { width:24px; height:24px; margin-left:2px }
+  .btn-play.grande svg { width:28px; height:28px }
+  .btn-play .pausa { display:none; margin-left:0 }
+  .sonando .btn-play .pausa { display:block }
+  .sonando .btn-play .reproducir { display:none }
+  .barra { position:relative; flex:1; height:10px; border-radius:2px; background:var(--high); border:1px solid var(--linea-suave); overflow:hidden; cursor:pointer }
+  .barra > i { position:absolute; inset:0 auto 0 0; width:0; background:var(--primary) }
+  .barra:focus-visible { outline-offset:3px }
+
+  .temas { list-style:none; display:flex; flex-direction:column; gap:16px; margin-top:32px }
+  .tema { background:var(--panel); border:1px solid var(--linea); border-radius:4px; padding:16px; display:flex; flex-direction:column; gap:16px; transition:border-color .12s ease-out }
+  .tema.activo { border-color:var(--primary) }
+  .tema-fila { display:flex; align-items:center; gap:16px }
+  .tema-datos { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px }
+  .tema-titulo { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap }
+  .tema h3 { font-size:22px; line-height:28px; letter-spacing:.25px; font-weight:600 }
+  .num { font:600 12px/16px var(--cuerpo); color:var(--primary); font-variant-numeric:tabular-nums }
+  .con { font-size:14px; color:var(--gris) }
+  .tema-barra { display:flex; align-items:center; gap:8px }
+  .letra { border-top:1px solid var(--linea-suave); padding-top:8px }
+  .letra summary { list-style:none; display:flex; align-items:center; justify-content:center; gap:8px; width:fit-content; margin-left:auto; min-height:48px;
+    padding:8px 16px; background:var(--high); border:1px solid var(--linea); border-radius:4px; font:600 14px/18px var(--cuerpo); cursor:pointer;
+    transition:border-color .12s, color .12s }
+  .letra summary::-webkit-details-marker { display:none }
+  .letra summary:hover, .letra[open] summary { border-color:var(--primary); color:var(--primary) }
+  .letra summary svg { width:16px; height:16px; fill:currentColor; transition:transform .12s }
+  .letra[open] summary svg { transform:rotate(180deg) }
+  .letra-texto { margin-top:12px; background:var(--low); border:1px solid var(--linea); border-radius:4px; padding:16px; white-space:pre-line; line-height:1.7; max-width:65ch }
+
+  /* videos */
+  .videos-cab { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:24px }
+  .desliza { font:600 12px/16px var(--cuerpo); letter-spacing:.5px; text-transform:uppercase; color:var(--gris) }
+  .videos { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding-bottom:8px }
+  .videos::-webkit-scrollbar { display:none }
+  .video { flex:none; width:288px; scroll-snap-align:start; background:var(--panel); border:1px solid var(--linea); border-radius:4px; overflow:hidden; display:flex; flex-direction:column }
+  .video img { width:100%; aspect-ratio:16/9; object-fit:cover; border-bottom:1px solid var(--linea) }
+  .video-pie { padding:16px; display:flex; flex-direction:column; gap:12px }
+  .video h3 { font-size:22px; line-height:28px; font-weight:600 }
+
+  /* contacto */
+  .correo { margin-top:24px; background:var(--panel); border:1px solid var(--linea); border-radius:4px; padding:16px; display:flex; flex-direction:column; gap:16px }
+  .correo a.dir { font:600 18px/24px var(--cuerpo); text-decoration:none; word-break:break-all; transition:color .12s }
+  .correo a.dir:hover { color:var(--primary) }
+  .redes { margin-top:16px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
+  .red { min-height:56px; background:var(--panel); border:1px solid var(--linea); border-radius:4px; padding:16px; display:flex; align-items:center; gap:16px; text-decoration:none; transition:border-color .12s }
+  .red:hover { border-color:var(--primary) }
+  .red .ico { width:48px; height:48px; flex:none; background:var(--high); border:1px solid var(--primary); border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--primary) }
+  .red .ico svg { width:24px; height:24px; fill:currentColor }
+  .red b { display:block; font:700 22px/28px var(--display); text-transform:uppercase; letter-spacing:.25px }
+  .red small { color:var(--gris); font-size:14px }
+
+  footer { background:var(--low); border-top:1px solid var(--linea) }
+  footer .contenedor { padding-top:24px; padding-bottom:24px; display:flex; flex-direction:column; gap:12px }
+  footer .fila { display:flex; align-items:center; justify-content:space-between }
+  footer p { color:var(--gris); font-size:14px }
+
+  @media (min-width:768px) {
+    .contenedor { padding:64px 32px }
+    header { align-items:center }
+    .cabecera-texto { padding:64px 32px }
+    .portada-fondo { left:auto; right:0; width:60% }
+    .portada-fondo img { opacity:.75 }
+    .portada-fondo::before { background:rgba(13,13,13,.4) }
+    .quien { grid-template-columns:repeat(12, minmax(0,1fr)) }
+    .quien .foto { grid-column:span 4; display:flex; justify-content:center }
+    .quien .texto { grid-column:span 8 }
+    .avatar { width:224px; height:224px }
+    .album-cab { grid-template-columns:repeat(12, minmax(0,1fr)); padding:24px }
+    .album-cab > img { grid-column:span 4; max-width:none }
+    .album-cab > div { grid-column:span 8 }
+    .desliza { display:none }
+    .videos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); overflow:visible }
+    .video { width:auto }
+    .correo { flex-direction:row; align-items:center; justify-content:space-between; padding:24px }
+    .redes { grid-template-columns:repeat(3, minmax(0,1fr)) }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } * { transition:none !important } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <img src="portada.jpg" width="1254" height="1254" alt="Portada del álbum Abriendo Cabezas, de Nando Rivas">
+
+<header>
+  <div class="portada-fondo" aria-hidden="true">
+    <img src="portada.jpg" alt="" width="1254" height="1254">
+    <div class="grano"></div>
+  </div>
+  <div class="cabecera-texto">
     <div>
-      <h1>Nando <span>Rivas</span></h1>
+      <h1>Nando Rivas</h1>
       <p class="lema">Rap desde Zaragoza. Mi arma es la voz.</p>
       <a class="boton" href="#album">Escuchar el álbum</a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <section>
-    <h2>Quién es</h2>
-    <p>Nando Rivas, nacido el 12 de mayo de 1993, hace rap desde Zaragoza. Sus temas hablan de situaciones laborales generales, de lo que pasa en todas las empresas: el cuadrante, la nómina, el jefe que reparte mal y el compañero que se calla.</p>
-    <p>Es un artista independiente con música propia. Colabora con el sindicato SAS.</p>
+<main>
+  <section id="quien-es">
+    <div class="contenedor quien">
+      <div class="foto"><div class="avatar"><img src="avatar.jpg" width="800" height="800" alt="Nando Rivas"></div></div>
+      <div class="texto">
+        <h2>Quién es</h2>
+        <p>Nando Rivas, nacido el 12 de mayo de 1993, hace rap desde Zaragoza. Sus temas hablan de situaciones laborales generales, de lo que pasa en todas las empresas: el cuadrante, la nómina, el jefe que reparte mal y el compañero que se calla.</p>
+        <p>Es un artista independiente con música propia. Colabora con el sindicato SAS.</p>
+      </div>
+    </div>
   </section>
 
   <section id="album">
-    <h2>Abriendo Cabezas</h2>
-    <ol>
-      <li>
-        <h3>Mi arma es la voz</h3>
-        <audio controls preload="none" src="audio/01-mi-arma-es-la-voz.mp3"></audio>
-        <details><summary>Letra</summary><p>Zaragoza, me oyes, soy Nando Rivas
+    <div class="contenedor">
+      <div class="album-cab">
+        <img src="portada.jpg" width="1254" height="1254" alt="Portada del álbum Abriendo Cabezas, de Nando Rivas">
+        <div>
+          <span class="etiqueta">Álbum · 9 temas · Zaragoza</span>
+          <h2>Abriendo Cabezas</h2>
+          <p>Pulsa play en cualquier tema o despliega la letra completa.</p>
+          <div class="master" id="master">
+            <div class="master-fila">
+              <span class="etiqueta" id="estado">Listo para sonar</span>
+              <span class="tiempo" id="m-tiempo">00:00 / 00:00</span>
+            </div>
+            <span class="master-titulo" id="m-titulo"></span>
+            <div class="controles">
+              <button type="button" class="btn-icono" id="anterior" aria-label="Canción anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+              <button type="button" class="btn-icono btn-play mediano" id="m-play" aria-label="Reproducir">
+                <svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button type="button" class="btn-icono" id="siguiente" aria-label="Canción siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+              <div class="barra" id="m-barra" role="slider" tabindex="0" aria-label="Posición en la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="temas">
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir Mi arma es la voz"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">01</span><h3>Mi arma es la voz</h3></div>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 02:10</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">Zaragoza, me oyes, soy Nando Rivas
 y esto no es una canción más
 ¡Esto es una promesa!
 Vengo del Ebro con el cierzo en la cara
@@ -98,12 +265,17 @@ Yo soy Nando Rivas, desde Zaragoza al mundo
 Con música y verdad, no me callo en un segundo
 Si lo has vivido, si lo has visto, si te importa
 Ya sabes quién soy, Nando Rivas
-Y esto acaba de empezar</p></details>
-      </li>
-      <li>
-        <h3>El Feudo</h3>
-        <audio controls preload="none" src="audio/02-el-feudo.mp3"></audio>
-        <details><summary>Letra</summary><p>Desde Zaragoza, con el cierzo y la niebla forrando los huesos
+Y esto acaba de empezar</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir El Feudo"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">02</span><h3>El Feudo</h3></div>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 03:29</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">Desde Zaragoza, con el cierzo y la niebla forrando los huesos
 Nando Rivas
 
 Marionetas del amo, amarradas palmo a palmo
@@ -182,12 +354,17 @@ Y no queda un títere tras el vendaval
 ¡Se apaga la farsa de su reino espectral!
 
 Desde Zaragoza, con la niebla forrando los huesos
-Nando Rivas, acabando con el feudo</p></details>
-      </li>
-      <li>
-        <h3>El que curra paga</h3>
-        <audio controls preload="none" src="audio/03-el-que-curra-paga.mp3"></audio>
-        <details><summary>Letra</summary><p>Soy Nando Rivas, voy directo al grano:
+Nando Rivas, acabando con el feudo</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir El que curra paga"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">03</span><h3>El que curra paga</h3></div>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 02:53</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">Soy Nando Rivas, voy directo al grano:
 hoy hablo del curro, del jefe y su engaño.
 
 Llegas el primero, cumples lo pactado,
@@ -257,12 +434,17 @@ Si curras bien, que no te cobren de más.
 Si curras bien, que te valoren MÁS
 Si curras mal, que se ponga a CURRAR
 Que el esfuerzo se reparta, que se pague de verdad,
-que nadie cargue con lo de los DEMÁS</p></details>
-      </li>
-      <li>
-        <h3>Fuego y asfalto</h3>
-        <audio controls preload="none" src="audio/04-fuego-y-asfalto.mp3"></audio>
-        <details><summary>Letra</summary><p>(¡Aja!)
+que nadie cargue con lo de los DEMÁS</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir Fuego y asfalto"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">04</span><h3>Fuego y asfalto</h3></div>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 02:58</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">(¡Aja!)
 (¡Escucha!)
 Noventa y dos en el metro, la calle no duerme
 Pisando el asfalto que intenta romperme
@@ -346,12 +528,17 @@ No nos van a callar
 (¡Duro!)
 Asfalto y memoria
 Escribiendo la historia
-(¡Se acabó el silencio!)</p></details>
-      </li>
-      <li>
-        <h3>Migajas</h3>
-        <audio controls preload="none" src="audio/05-migajas.mp3"></audio>
-        <details><summary>Letra</summary><p>(Ey, escucha esto)
+(¡Se acabó el silencio!)</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir Migajas"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">05</span><h3>Migajas</h3></div>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 02:39</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">(Ey, escucha esto)
 Golpe seco en el bombo, la verdad por delante
 Aquí está Nando Rivas desde SAS, firme y constante
 Para denunciar lo que se cuece en el servicio
@@ -407,12 +594,17 @@ Migajas en el suelo, dignidad por los talones
 Nando Rivas desde SAS, directo y sin rodeos (sin rodeos)
 Dejad de vender al servicio por cuatro paseos
 A ver cuántas verbenas os pagan la conciencia
-Para los nuestros respeto, para los tristes la sentencia (migajas)</p></details>
-      </li>
-      <li>
-        <h3>Largaos ya</h3><span class="con">Nando Rivas &amp; Emma Garmendia</span>
-        <audio controls preload="none" src="audio/06-largaos-ya.mp3"></audio>
-        <details><summary>Letra</summary><p>Nando Rivas y Emma Garmendia
+Para los nuestros respeto, para los tristes la sentencia (migajas)</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir Largaos ya"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">06</span><h3>Largaos ya</h3></div><span class="con">Nando Rivas &amp; Emma Garmendia</span>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 02:27</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">Nando Rivas y Emma Garmendia
 En este desastre otra mañana
 Desde Zaragoza, la paciencia quemada
 (¡Venga, a currar!)
@@ -471,12 +663,17 @@ No defendéis a quien da la cara en la silla
 
 Zaragoza no calla, aquí va la demanda
 Nando y Emma os despiden desde esta banda
-(¡Largaos ya!)</p></details>
-      </li>
-      <li>
-        <h3>Quiero ser jefe de equipo</h3>
-        <audio controls preload="none" src="audio/07-quiero-ser-jefe-de-equipo.mp3"></audio>
-        <details><summary>Letra</summary><p>Soy Nando Rivas.
+(¡Largaos ya!)</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir Quiero ser jefe de equipo"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">07</span><h3>Quiero ser jefe de equipo</h3></div>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 02:46</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">Soy Nando Rivas.
 Zaragoza, ¿me oyes?
 Manual del jefe de equipo... apúntalo bien.
 Para qué está el puesto y lo que no, también.
@@ -543,12 +740,17 @@ pero el cargo no da ningún pase infinito.
 Nando Rivas.
 Zaragoza, SAS.
 Manual cerrado, ya sabes lo que hay.
-Con convenio en mano... nadie pasa de la raya.</p></details>
-      </li>
-      <li>
-        <h3>Navidad 2027</h3><span class="con">Nando Rivas &amp; Emma Garmendia</span>
-        <audio controls preload="none" src="audio/08-navidad-2027.mp3"></audio>
-        <details><summary>Letra</summary><p>Zaragoza en pie, soy Nando Rivas.
+Con convenio en mano... nadie pasa de la raya.</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir Navidad 2027"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">08</span><h3>Navidad 2027</h3></div><span class="con">Nando Rivas &amp; Emma Garmendia</span>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 03:01</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">Zaragoza en pie, soy Nando Rivas.
 Veinticuatro de diciembre, otra noche de turno sin tregua.
 Esto va por toda la peña que está pringando lejos de casa. (¡Va por vosotros!)
 
@@ -604,12 +806,17 @@ Feliz Año Nuevo, compañeros. Que este dos mil veintisiete sea el nuestro.
 Salud, fuerza y lo mejor para vosotros y los vuestros.
 Soy Nando Rivas desde Zaragoza. Y esto no ha hecho más que empezar.
 
-Feliz año nuevo. ¡Bien arriba todos!</p></details>
-      </li>
-      <li>
-        <h3>Activa</h3>
-        <audio controls preload="none" src="audio/09-activa.mp3"></audio>
-        <details><summary>Letra</summary><p>Nando Rivas desde Zaragoza para mi mayor admiradora activa activa
+Feliz año nuevo. ¡Bien arriba todos!</div></details>
+        </li>
+        <li class="tema">
+          <div class="tema-fila">
+            <button type="button" class="btn-icono btn-play grande" aria-label="Reproducir Activa"><svg class="reproducir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+            <div class="tema-datos">
+              <div class="tema-titulo"><span class="num">09</span><h3>Activa</h3></div>
+              <div class="tema-barra"><div class="barra" aria-hidden="true"><i></i></div><span class="tiempo">00:00 / 02:58</span></div>
+            </div>
+          </div>
+          <details class="letra"><summary>Letra <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></summary><div class="letra-texto">Nando Rivas desde Zaragoza para mi mayor admiradora activa activa
 La veo energética, la veo activa, activa
 
 Como que nada la para, como que su ritmo no se acaba
@@ -648,22 +855,145 @@ Y lo mismo de mañana que de tarde su esfuerzo no cesa, tiene su recompensa
 
 Y allí está la luz, y allí está ella
 Activa, activa
-Activa, activa</p></details>
-      </li>
-    </ol>
+Activa, activa</div></details>
+        </li>
+      </ol>
+    </div>
   </section>
 
-  <section><h2>Contacto</h2><p class="enlaces"><a href="https://www.youtube.com/@nandorivasmusica">YouTube</a> <a href="https://www.instagram.com/nandorivasmusica">Instagram</a> <a href="https://www.tiktok.com/@nandorivasmusica">TikTok</a> <a href="mailto:nandorivasmusica@gmail.com">nandorivasmusica@gmail.com</a></p></section>
+  <section id="videos">
+    <div class="contenedor">
+      <div class="videos-cab"><h2>Vídeos</h2><span class="desliza">Desliza →</span></div>
+      <div class="videos">
+        <article class="video">
+          <img src="img/video-01.jpg" width="640" height="360" loading="lazy" alt="Miniatura del vídeo de Mi arma es la voz">
+          <div class="video-pie">
+            <h3>Mi arma es la voz</h3>
+            <a class="boton chico" href="https://www.youtube.com/@nandorivasmusica" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>Ver en YouTube</a>
+          </div>
+        </article>
+        <article class="video">
+          <img src="img/video-08.jpg" width="640" height="360" loading="lazy" alt="Miniatura del vídeo de Navidad 2027">
+          <div class="video-pie">
+            <h3>Navidad 2027</h3>
+            <a class="boton chico" href="https://www.youtube.com/@nandorivasmusica" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>Ver en YouTube</a>
+          </div>
+        </article>
+        <article class="video">
+          <img src="img/video-09.jpg" width="640" height="360" loading="lazy" alt="Miniatura del vídeo de Activa">
+          <div class="video-pie">
+            <h3>Activa</h3>
+            <a class="boton chico" href="https://www.youtube.com/@nandorivasmusica" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>Ver en YouTube</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-  <footer>
-    <p>Música e imágenes creadas con ayuda de inteligencia artificial. Las letras no señalan a ninguna persona concreta.</p>
-  </footer>
+  <section id="contacto" style="border-bottom:0">
+    <div class="contenedor">
+      <h2>Contacto</h2>
+      <div class="correo">
+        <div><span class="etiqueta">Correo directo</span><br><a class="dir" href="mailto:nandorivasmusica@gmail.com">nandorivasmusica@gmail.com</a></div>
+        <a class="boton" href="mailto:nandorivasmusica@gmail.com">Escribir correo</a>
+      </div>
+      <div class="redes">
+        <a class="red" href="https://www.youtube.com/@nandorivasmusica" target="_blank" rel="noopener noreferrer">
+          <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span><span><b>YouTube</b><small>nandorivasmusica</small></span>
+        </a>
+        <a class="red" href="https://www.instagram.com/nandorivasmusica" target="_blank" rel="noopener noreferrer">
+          <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></span><span><b>Instagram</b><small>nandorivasmusica</small></span>
+        </a>
+        <a class="red" href="https://www.tiktok.com/@nandorivasmusica" target="_blank" rel="noopener noreferrer">
+          <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.83 4.83 0 0 1-1-.15z"/></svg></span><span><b>TikTok</b><small>nandorivasmusica</small></span>
+        </a>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="contenedor">
+    <div class="fila"><p>© Nando Rivas</p><span class="etiqueta">Zaragoza</span></div>
+    <p>Música e imágenes creadas con ayuda de inteligencia artificial. Las letras no señalan a ninguna persona concreta.</p>
+  </div>
+</footer>
+
+<audio id="audio" preload="none"></audio>
 <script>
-  // Al darle a un tema se para el que estuviera sonando
-  document.addEventListener('play', e => {
-    document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); });
-  }, true);
+(function () {
+  const pistas = [{"num": "01", "titulo": "Mi arma es la voz", "src": "audio/01-mi-arma-es-la-voz.mp3", "dur": 130}, {"num": "02", "titulo": "El Feudo", "src": "audio/02-el-feudo.mp3", "dur": 209}, {"num": "03", "titulo": "El que curra paga", "src": "audio/03-el-que-curra-paga.mp3", "dur": 173}, {"num": "04", "titulo": "Fuego y asfalto", "src": "audio/04-fuego-y-asfalto.mp3", "dur": 178}, {"num": "05", "titulo": "Migajas", "src": "audio/05-migajas.mp3", "dur": 159}, {"num": "06", "titulo": "Largaos ya", "src": "audio/06-largaos-ya.mp3", "dur": 147}, {"num": "07", "titulo": "Quiero ser jefe de equipo", "src": "audio/07-quiero-ser-jefe-de-equipo.mp3", "dur": 166}, {"num": "08", "titulo": "Navidad 2027", "src": "audio/08-navidad-2027.mp3", "dur": 181}, {"num": "09", "titulo": "Activa", "src": "audio/09-activa.mp3", "dur": 178}];
+  const audio = document.getElementById('audio');
+  const tarjetas = Array.from(document.querySelectorAll('.tema'));
+  const master = document.getElementById('master');
+  const $ = id => document.getElementById(id);
+  let actual = 0, saltoPendiente = null;
+
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const duracion = () => (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : pistas[actual].dur;
+
+  function pintar() {
+    const p = pistas[actual], sonando = !audio.paused;
+    const pct = Math.min(100, (audio.currentTime / duracion()) * 100) || 0;
+    $('m-titulo').textContent = p.num + ' · ' + p.titulo;
+    $('m-tiempo').textContent = fmt(audio.currentTime) + ' / ' + fmt(duracion());
+    $('estado').textContent = sonando ? 'Sonando ahora' : (audio.currentTime > 0 ? 'En pausa' : 'Listo para sonar');
+    master.classList.toggle('sonando', sonando);
+    $('m-play').setAttribute('aria-label', (sonando ? 'Pausar ' : 'Reproducir ') + p.titulo);
+    $('m-barra').firstElementChild.style.width = pct + '%';
+    $('m-barra').setAttribute('aria-valuenow', Math.round(pct));
+    tarjetas.forEach((t, i) => {
+      const es = i === actual, activa = es && (sonando || audio.currentTime > 0);
+      t.classList.toggle('activo', activa);
+      t.classList.toggle('sonando', es && sonando);
+      t.querySelector('.btn-play').setAttribute('aria-label', (es && sonando ? 'Pausar ' : 'Reproducir ') + pistas[i].titulo);
+      t.querySelector('.barra > i').style.width = (es ? pct : 0) + '%';
+      t.querySelector('.tiempo').textContent = (es ? fmt(audio.currentTime) : '00:00') + ' / ' + fmt(pistas[i].dur);
+    });
+  }
+
+  function cargar(i, desde) {
+    actual = i;
+    audio.src = pistas[i].src;
+    saltoPendiente = desde || null;
+    pintar();
+  }
+  function reproducir(i) {
+    if (i !== actual || !audio.src) cargar(i);
+    audio.play().catch(() => {});
+  }
+  function alternar(i) {
+    if (i === actual && audio.src && !audio.paused) audio.pause(); else reproducir(i);
+  }
+  function saltar(i, ratio) {
+    if (i !== actual || !audio.src) { cargar(i, ratio * pistas[i].dur); audio.play().catch(() => {}); }
+    else audio.currentTime = ratio * duracion();
+    pintar();
+  }
+  function ratioDe(ev, el) { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); }
+
+  audio.addEventListener('loadedmetadata', () => { if (saltoPendiente !== null) { audio.currentTime = Math.min(saltoPendiente, audio.duration - 0.1); saltoPendiente = null; } pintar(); });
+  ['timeupdate', 'play', 'pause', 'durationchange'].forEach(e => audio.addEventListener(e, pintar));
+  audio.addEventListener('ended', () => { if (actual + 1 < pistas.length) reproducir(actual + 1); else { audio.currentTime = 0; pintar(); } });
+
+  tarjetas.forEach((t, i) => {
+    t.querySelector('.btn-play').addEventListener('click', () => alternar(i));
+    t.querySelector('.barra').addEventListener('click', ev => saltar(i, ratioDe(ev, ev.currentTarget)));
+  });
+  $('m-play').addEventListener('click', () => alternar(actual));
+  $('anterior').addEventListener('click', () => reproducir((actual - 1 + pistas.length) % pistas.length));
+  $('siguiente').addEventListener('click', () => reproducir((actual + 1) % pistas.length));
+  $('m-barra').addEventListener('click', ev => saltar(actual, ratioDe(ev, ev.currentTarget)));
+  $('m-barra').addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowRight') { audio.currentTime = Math.min(duracion(), audio.currentTime + 5); ev.preventDefault(); }
+    if (ev.key === 'ArrowLeft') { audio.currentTime = Math.max(0, audio.currentTime - 5); ev.preventDefault(); }
+  });
+
+  cargar(0);
+  audio.removeAttribute('src');  // no se baja nada hasta que se pulse play
+  audio.load();
+  pintar();
+})();
 </script>
 </body>
 </html>
